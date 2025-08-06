@@ -1,0 +1,9 @@
+{
+    "action": "create",
+    "payload": {
+      "name": "my-woww", 
+      "description": "This is a new project",
+      "visibility": "private"
+    }
+  }
+  

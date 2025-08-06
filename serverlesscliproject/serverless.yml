@@ -1,0 +1,71 @@
+service: serverlesscliproject
+
+frameworkVersion: '3'
+
+useDotenv: true
+
+plugins:
+  - serverless-dotenv-plugin
+  - serverless-esbuild   
+  - serverless-offline
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: eu-north-1
+  environment:
+    SNS_TOPIC_ARN: ${env:SNS_TOPIC_ARN}
+    AZURE_ORG_URL: ${env:AZURE_ORG_URL}
+    AZURE_PROJECT: ${env:AZURE_PROJECT}
+    AZURE_API_VERSION: ${env:AZURE_API_VERSION}
+  
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    target: node20
+    platform: node
+    concurrency: 10
+
+resources:
+  Resources:
+    MyDLQ:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: sns-dlq
+
+    MySNSTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: ${self:service}-topic-${sls:stage}
+
+functions:
+  azureProjectHandler:
+    handler: src/handlers/ProjectHandler.handler
+    timeout: 30
+    memorySize: 256
+    events:
+      - http:
+          path: project
+          method: post
+      - sns:
+          arn: arn:aws:sns:eu-north-1:559050241368:test
+
+  azureWorkItemHandler:
+    handler: src/handlers/WorkItemHandler.handler
+    timeout: 30
+    memorySize: 256
+    events:
+      - http:
+          path: workitem
+          method: post
+      - sns:
+          arn: arn:aws:sns:eu-north-1:559050241368:test
+
+package:
+  exclude:
+    - node_modules/**
+    - .gitignore
+    - .git/**
+    - README.md
+    - dist/**

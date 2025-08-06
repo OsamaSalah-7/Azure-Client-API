@@ -1,0 +1,9 @@
+{
+    "action": "create",
+    "payload": {
+      "title": "Test after deploy",
+      "description": "Created by Serverless CLI",
+      "workItemType": "Task"
+    }
+  }
+  
